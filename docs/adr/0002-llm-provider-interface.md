@@ -12,5 +12,5 @@ the same OpenAI-compatible interface, because Ollama will not run on typical
 free hosting. Environment variables will set the URL, model, and API key.
 
 Different models can tag the same headline differently, so we'll record which
-model produced a tag before comparing backtest results. This decision is
-recorded now; the tagging code is not in this pull request.
+model produced a tag before comparing backtest results. The label
+command uses this provider interface.
