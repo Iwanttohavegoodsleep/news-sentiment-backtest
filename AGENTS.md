@@ -10,6 +10,8 @@ docker compose up --build -d
 docker compose exec app ingest
 
 uv sync --locked
+# With Ollama running and DATABASE_URL pointing to a local database:
+uv run label --limit 20
 uv run ruff check
 uv run ruff format --check
 uv run pytest

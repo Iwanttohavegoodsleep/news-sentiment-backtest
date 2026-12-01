@@ -7,8 +7,8 @@ Does the sentiment of a headline tell us anything about how the mentioned
 stock or cryptocurrency moves afterward? The plan is to collect headlines,
 tag them with an LLM, then compare those tags with later price changes.
 
-This is a work in progress. The current code collects RSS and Atom entries
-into Postgres and serves them through a small API.
+The app collects RSS and Atom entries, labels headlines by ticker, and
+serves both through an API. The price backtest is still planned.
 
 ## Run locally
 
@@ -40,6 +40,31 @@ didn't meet the storage criteria.
 
 `/items` returns up to 50 items by default and accepts limits from 1 to 100.
 It sorts by publication time, using fetch time when the feed omitted it.
+Each item includes its labels. Use `/items/{id}/labels` to fetch the labels
+for one item.
+
+## Label headlines
+
+Start Ollama and pull the default model with `ollama pull llama3.2`.
+For a host-side run, use a local SQLite database so the CLI can reach Ollama
+at `http://localhost:11434/v1`.
+
+```sh
+uv sync --locked
+export DATABASE_URL=sqlite:///news.db
+uv run alembic upgrade head
+uv run ingest
+uv run label --limit 20
+```
+
+The limit counts new item and ticker pairs. The summary counts labels,
+failures, and previously stored pairs encountered while filling the batch.
+A failed pair also has a stored row and is skipped on subsequent runs.
+
+To use Groq or Gemini, set `LLM_BASE_URL`, `LLM_API_KEY`, and `LLM_MODEL`
+using the examples in `.env.example`. For Compose, set them in `.env` before
+starting or recreating the app, then run `docker compose exec app label` to
+label entries in the Compose Postgres database.
 
 ## Local checks
 

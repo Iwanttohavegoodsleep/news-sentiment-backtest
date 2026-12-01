@@ -7,7 +7,7 @@ from sqlalchemy.pool import StaticPool
 
 from news_sentiment.api import app
 from news_sentiment.db import get_session
-from news_sentiment.models import Base, NewsItem
+from news_sentiment.models import Base, NewsItem, SentimentLabelRow
 
 
 def test_health_without_database(monkeypatch):
@@ -39,6 +39,18 @@ def test_items_newest_first_with_limit():
                     fetched_at=fetched,
                 )
             )
+        session.flush()
+        session.add(
+            SentimentLabelRow(
+                item_id=1,
+                ticker="BTC",
+                label="bullish",
+                reason="Demand rose",
+                model="test-model",
+                status="ok",
+                created_at=fetched,
+            )
+        )
         session.commit()
 
     def test_session():
@@ -50,6 +62,18 @@ def test_items_newest_first_with_limit():
         client = TestClient(app)
         response = client.get("/items?limit=1")
         assert response.status_code == 200
+        labels = [
+            {
+                "id": 1,
+                "item_id": 1,
+                "ticker": "BTC",
+                "label": "bullish",
+                "reason": "Demand rose",
+                "model": "test-model",
+                "status": "ok",
+                "created_at": "2026-11-24T00:00:00Z",
+            }
+        ]
         assert response.json() == [
             {
                 "id": 1,
@@ -58,9 +82,15 @@ def test_items_newest_first_with_limit():
                 "title": "Bitcoin today",
                 "published_at": None,
                 "tickers": ["BTC"],
+                "labels": labels,
                 "fetched_at": "2026-11-24T00:00:00Z",
             }
         ]
+        response = client.get("/items/1/labels")
+        assert response.status_code == 200
+        assert response.json() == labels
+        assert client.get("/items/2/labels").json() == []
+        assert client.get("/items/999/labels").status_code == 404
         assert client.get("/items?limit=101").status_code == 422
     finally:
         del app.dependency_overrides[get_session]
