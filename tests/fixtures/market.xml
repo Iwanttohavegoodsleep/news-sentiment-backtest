@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Market Example</title>
+    <link>https://example.com/</link>
+    <description>Sample headlines</description>
+    <item>
+      <title>Nvidia rises as Bitcoin holds steady</title>
+      <link>https://example.com/nvidia-bitcoin</link>
+      <pubDate>Mon, 23 Nov 2026 11:00:00 -0500</pubDate>
+    </item>
+    <item>
+      <title>Markets close higher</title>
+      <link>https://example.com/markets</link>
+      <description><![CDATA[<p>The S&amp;P 500 gained today.</p>]]></description>
+    </item>
+    <item>
+      <title>Oil prices fall</title>
+      <link>https://example.com/oil</link>
+    </item>
+  </channel>
+</rss>
